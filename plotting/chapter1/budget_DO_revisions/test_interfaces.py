@@ -356,6 +356,7 @@ for i,station in enumerate(inlets):#enumerate(sta_dict):
             else:
                 Qin_daily_resized = Qin_daily[1:-1]
             Tflush_monthlymean = np.nanmean(vol_inlet/Qin_daily_resized) / (60*60*24) # [days]
+            Qin_monthlymean = np.nanmean(Qin_daily) # [m3/s]
 
             # plot scatter plot
             # define colormap for Tflush and DO concentration
@@ -593,7 +594,7 @@ hyp_vol_df.insert(0, 'date', date_list)
 ####################################################################################
 
 # initialize dataframe to save values
-monthly_mean_df = pd.DataFrame(columns=['month','inlet','DOdeep(mg/L)','DOin(mg/L)','Tflush(days)','Perc_hypoxic_volume(%)'])
+monthly_mean_df = pd.DataFrame(columns=['month','inlet','DOdeep(mg/L)','DOin(mg/L)','Tflush(days)','Qin(m3/s)','Perc_hypoxic_volume(%)'])
 
 # inlets roughly sorted by DOdeep
 inlets = ['dyes','sinclair','quartermaster','case','crescent','carr',
@@ -748,6 +749,7 @@ for i,station in enumerate(inlets):#enumerate(sta_dict):
                 Qin_daily_resized = Qin_daily[1:-1]
                 hyp_vol_daily_resized = hyp_vol_daily[1:-1]
             Tflush_monthlymean = np.nanmean(vol_inlet/Qin_daily_resized) / (60*60*24) # [days]
+            Qin_monthlymean = np.nanmean(Qin_daily) # [m3/s]
 
             perc_hyp_vol_monthlymean = np.nanmean(hyp_vol_daily_resized/vol_inlet) * 100
 
@@ -762,6 +764,7 @@ for i,station in enumerate(inlets):#enumerate(sta_dict):
                         'DOdeep(mg/L)':  [DOdeep_monthlymean],
                         'DOin(mg/L)': [DOin_monthlymean],
                         'Tflush(days)': [Tflush_monthlymean],
+                        'Qin(m3/s)': [Qin_monthlymean],
                         'Perc_hypoxic_volume(%)': [perc_hyp_vol_monthlymean]}
             df_new_rows = pd.DataFrame(new_data)
             monthly_mean_df = pd.concat([monthly_mean_df, df_new_rows],ignore_index=True)
@@ -769,4 +772,4 @@ for i,station in enumerate(inlets):#enumerate(sta_dict):
 
 # save to csv file
 print(monthly_mean_df)
-monthly_mean_df.to_csv('../../../../terminal_inlet_DO_rev3/inlet_monthly_means_oxycline.csv', index=False)
+monthly_mean_df.to_csv('inlet_monthly_means_oxycline.csv', index=False)

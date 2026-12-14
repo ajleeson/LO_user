@@ -112,6 +112,8 @@ carr_dict_10dayhanning = {}
 DOTI_timeseries = {} # TI = terminal inlets
 DOin_DOout_timeseries = {} # save DOin-DOout for each inlet
 Qin_Qout_timeseries = {} # save Qin-Qout for each inlet
+DO_inlet_timeseries_nohanning = {} # terminal inlet DO without Hanning window fileter
+DOin_timeseries_nohanning = {} # save DOin for each inlet without Hanning window filter
 
 # initialize error statistics
 error_QinDOin_ann_avg = []
@@ -120,6 +122,8 @@ error_ddtDO_ann_avg = []
 error_ddtDO_onelayer_ann_avg = []
 error_over_ddtDO = []
 error_mgL_ann_avg = []
+error_volbudg_Qin_ann_avg = []
+error_volbudg_Qr_ann_avg = []
 
 # create dictionaries with interface depths
 interface_dict = dict()
@@ -215,6 +219,9 @@ for i,station in enumerate(sta_dict):
     ddtDOV_deep_unfiltered = np.diff(o2vol_deep_unfiltered) * conv # diff gets us d(DO*V) dt, where t=1 hr (mmol/hr). Then * conv to get kmol/s
     ddtDOV_total_unfiltered = np.diff((o2vol_deep_unfiltered+o2vol_surf_unfiltered)) * conv
 
+    # get d/dt(V)
+    ddtV_total_unfiltered = np.diff((vol_surf_unfiltered+vol_deep_unfiltered)) * (1/3600) # m3/s
+
     # get DO concentration [mg/L]
     DO_deep_unfiltered = o2vol_deep_unfiltered/vol_deep_unfiltered * 32/1000 # mg/L
     DO_total_unfiltered = (o2vol_deep_unfiltered+o2vol_surf_unfiltered) / (vol_deep_unfiltered+vol_surf_unfiltered) * 32/1000 # mg/L
@@ -235,6 +242,7 @@ for i,station in enumerate(sta_dict):
     vol_total = zfun.lowpass((vol_surf_unfiltered+vol_deep_unfiltered), f='godin')[36:-34:24]
     DO_deep = zfun.lowpass(DO_deep_unfiltered, f='godin')[36:-34:24]
     DO_inlet = zfun.lowpass(DO_total_unfiltered, f='godin')[36:-34:24]
+    ddtV_total = zfun.lowpass(ddtV_total_unfiltered, f='godin')[36:-34:24]
 
     # plot budget time series
     ax.plot(dates_local_daily,zfun.lowpass(ddtDOV_total,n=10),color='black',label='d/dt(DO)')
@@ -289,6 +297,7 @@ for i,station in enumerate(sta_dict):
                                 + photo_deep
                                 + cons_deep
                                 + traps_deep_DO)
+    
 
 # ------------------------------- get budget error ----------------------------------------
 
@@ -297,6 +306,9 @@ for i,station in enumerate(sta_dict):
 
     # calculate error
     error_DO = vertX_surf_DO_TEF + vertX_deep_DO_TEF
+
+    # volume budget error
+    error_vol = ddtV_total - (Q_m+Q_p) - (traps_surf_flow+traps_deep_flow) # m3/s
     
     # plot budget time series
     ax.plot(dates_local_daily,zfun.lowpass(error_DO,n=10),color=error_color,label='Error')
@@ -390,7 +402,7 @@ for i,station in enumerate(sta_dict):
 
     # get percent of consumption occuring sub-oxycline
     suboxycline_perc = np.nanmean(cons_deep[minday:maxday]/cons_total[minday:maxday]) * 100
-    print(f'{inlet_name} sub-oxycline consumption: {suboxycline_perc:.1f}%')
+#     print(f'{inlet_name} sub-oxycline consumption: {suboxycline_perc:.1f}%')
     
 
     ddtDO_all = ddtDOV_total[minday:maxday]/vol_total[minday:maxday]
@@ -408,6 +420,13 @@ for i,station in enumerate(sta_dict):
     error_all = error_DO[minday:maxday]/vol_total[minday:maxday]
     error_avg = np.nanmean(error_all) * conversion
     error_err = np.nanstd(error_all) * conversion
+
+    # volume budget error
+    vol_budg_err = np.nanmean(error_vol[minday:maxday]) # m3/s
+    vol_budg_Qin = np.nanmean(Q_p[minday:maxday]) # m3/s
+    vol_budg_Qr  = np.nanmean(traps_surf_flow[minday:maxday]) # m3/s
+
+#     print(np.nanmean(traps_surf_flow[minday:maxday]))
 
     physresup_avg = np.nanmean(deep_exchange_all+surf_exchange_transport_all) * conversion # Physical resupply = Exchange flow + Vertical transport
     physresup_err = np.nanstd(deep_exchange_all+surf_exchange_transport_all) * conversion
@@ -442,7 +461,7 @@ for i,station in enumerate(sta_dict):
             interface_dict[inlet] = interface_depth # in meters. NaN means that it is one-layer
     z_interface = float(interface_dict[station])
     suboxy_depth = mean_depth + z_interface # interface is measured from the surface and is a negative number
-    print('fraction of inlet mean depth that is sub-oxycline: {:.1f}%'.format((suboxy_depth/mean_depth)*100))
+#     print('fraction of inlet mean depth that is sub-oxycline: {:.1f}%'.format((suboxy_depth/mean_depth)*100))
 
 
     # add data to df
@@ -469,7 +488,11 @@ for i,station in enumerate(sta_dict):
                 'AirSea': [airsea_avg],
                 'AirSea_err': [airsea_err],
                 'Rivers': [rivers_avg],
-                'Rivers_err': [rivers_err]}
+                'Rivers_err': [rivers_err],
+                'vol_budg_err': [vol_budg_err],
+                'vol_budg_Qin': [vol_budg_Qin],
+                'vol_budg_Qr': [vol_budg_Qr],}
+
                 # 'QinDOin_nonorm': [deep_exchange_nonnormalized],
                 # 'Photo_nonorm': [photosynthesis_all_nonnormalized]}
     df_new_rows = pd.DataFrame(new_data)
@@ -483,6 +506,8 @@ for i,station in enumerate(sta_dict):
     DOTI_timeseries[station] = zfun.lowpass(DO_inlet,n=30) # mg/L
     DOin_DOout_timeseries[station] = zfun.lowpass((DO_p.values-DO_m.values)* 32/1000,n=30) # mg/L
     Qin_Qout_timeseries[station] = zfun.lowpass(Q_p.values+Q_m.values,n=30) # m3/s
+    DO_inlet_timeseries_nohanning[station] = DO_inlet # mg/L
+    DOin_timeseries_nohanning[station] = DO_p.values * 32/1000 # mg/L
 
 ######################################################################
 # BUDGET ERROR
@@ -503,12 +528,12 @@ for i,station in enumerate(sta_dict):
     inlet_ddtDO_ann_avg = np.nanmean(ddtDO)
 
     # calculating division before annual averaging
-    # # full year
-    # err_minday = 0
-    # err_maxday = 363
-    # winter
+    # full year
     err_minday = 0
-    err_maxday = 90
+    err_maxday = 363
+#     # winter
+#     err_minday = 0
+#     err_maxday = 90
     # # spring
     # err_minday = 90
     # err_maxday = 181
@@ -528,6 +553,13 @@ for i,station in enumerate(sta_dict):
     error_consumption_ann_avg.append(np.abs(np.nanmean(error_DO[err_minday:err_maxday])/
                                             np.nanmean(cons_deep[err_minday:err_maxday]+cons_surf[err_minday:err_maxday])))
 
+    error_volbudg_Qin_ann_avg.append(np.abs(np.nanmean(error_vol[err_minday:err_maxday])/np.nanmean(Q_m[err_minday:err_maxday])))
+    error_volbudg_Qr_ann_avg.append(np.abs(np.nanmean(error_vol[err_minday:err_maxday])/np.nanmean(traps_surf_flow[err_minday:err_maxday])))
+
+    print('----------------------------')
+    print(station + ' mean river inflow')
+    print(np.nanmean(traps_surf_flow))
+
     decline_per_vol_norm_error = np.nanmean((error_DO[err_minday:err_maxday]/vol_deep[err_minday:err_maxday]))* conversion
 
     # if station == 'quartermaster':
@@ -544,6 +576,11 @@ error_QinDOin = np.abs(np.nanmean(error_QinDOin_ann_avg)) * 100
 error_consumption = np.abs(np.nanmean(error_consumption_ann_avg)) * 100
 error_ddtDO = np.abs(np.nanmean(error_ddtDO_ann_avg)) * 100
 error_ddtDO_onelayer = np.abs(np.nanmean(error_ddtDO_onelayer_ann_avg)) * 100
+# volume budget error
+error_volbudg_Qin = np.abs(np.nanmean(error_volbudg_Qin_ann_avg)) * 100
+import math # remove infs
+error_volbudg_Qr_ann_avg = [x for x in error_volbudg_Qr_ann_avg if math.isfinite(x)]
+error_volbudg_Qr = np.abs(np.nanmean(error_volbudg_Qr_ann_avg)) * 100
 
 print('-----------------------------')
 print('max percent of consumption error error')
@@ -555,8 +592,12 @@ print('-----------------------------')
 print('(annual mean error)/(annual mean QinDOin) [expressed as percentage]')
 print('    {}%'.format(round(error_QinDOin,2)))
 print('\n')
-print('(annual mean error)/(annual mean consumption) [expressed as percentage]')
-print('    {}%'.format(round(error_consumption,4)))
+# print('(annual mean error)/(annual mean consumption) [expressed as percentage]')
+# print('    {}%'.format(round(error_consumption,4)))
+print('(annual mean error (volume budget))/(annual mean Qin) [expressed as percentage]')
+print('    {}%'.format(round(error_volbudg_Qin,4)))
+print('(annual mean error (volume budget))/(annual mean Qr) [expressed as percentage]')
+print('    {}%'.format(round(error_volbudg_Qr,4)))
 
 
 print('\n')
@@ -576,9 +617,19 @@ DOin_DOout_df = pd.DataFrame.from_dict(DOin_DOout_timeseries)
 DOin_DOout_df.insert(0, 'date', date_list)
 Qin_Qout_df = pd.DataFrame.from_dict(Qin_Qout_timeseries)
 Qin_Qout_df.insert(0, 'date', date_list)
+#-------------
+DOTI_df_nohanning = pd.DataFrame.from_dict(DO_inlet_timeseries_nohanning)
+DOTI_df_nohanning.insert(0, 'date', date_list)
+DOin_df_nohanning = pd.DataFrame.from_dict(DOin_timeseries_nohanning)
+DOin_df_nohanning.insert(0, 'date', date_list)
+
 # save
 DOTI_df.to_csv('../../../../terminal_inlet_DO_rev3/terminletDO_mgL_30dayHanning.csv', index=False)
+DOTI_df_nohanning.to_csv('terminletDO_mgL_NoHanning.csv', index=False)
 DOin_DOout_df.to_csv('../../../../terminal_inlet_DO_rev3/DOin_DOout_mgL_30dayHanning.csv', index=False)
+DOin_df_nohanning.to_csv('DOin_mgL_NoHanning.csv', index=False)
+
+Qin_Qout_df.to_csv('Qin_Qout_mgL_30dayHanning.csv', index=False)
 
 
 # exchange flow vs. inlet volume

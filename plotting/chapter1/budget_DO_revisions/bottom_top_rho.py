@@ -257,6 +257,25 @@ plt.subplots_adjust(wspace=0, hspace=0.1)
 # initialize arrays for plotting
 strat = np.zeros(len(sta_dict))
 
+# initialize dataframe to save values
+monthly_mean_df = pd.DataFrame(columns=['month','inlet','bot-top density [kg/m3]'])
+
+months = [year+'.01.01_'+year+'.01.31',
+            year+'.02.01_'+year+'.02.28',
+            year+'.03.01_'+year+'.03.31',
+            year+'.04.01_'+year+'.04.30',
+            year+'.05.01_'+year+'.05.31',
+            year+'.06.01_'+year+'.06.30',
+            year+'.07.01_'+year+'.07.31',
+            year+'.08.01_'+year+'.08.31',
+            year+'.09.01_'+year+'.09.30',
+            year+'.10.01_'+year+'.10.31',
+            year+'.11.01_'+year+'.11.30',
+            year+'.12.01_'+year+'.12.31',]
+
+month_name = ['Jan','Feb','Mar','Apr','May','Jun',
+              'Jul','Aug','Sep','Oct','Nov','Dec']
+
 print('Delta rho -------------------')
 for i,station in enumerate(sta_dict):
     
@@ -282,6 +301,53 @@ for i,station in enumerate(sta_dict):
     rho_bott_all = gsw.density.sigma0(salt_abs_bott_all,cons_temp_bott_all)
     # calculate density difference
     rho_diff_all = rho_bott_all - rho_top_all
+
+    # get mothly mean density differences
+    for m,month in enumerate(months):
+    
+            if m == 0:
+                minday = 0 #1
+                maxday = 30 #32
+            elif m == 1:
+                minday = 30# 32
+                maxday = 58# 60
+            elif m == 2:
+                minday = 58# 60
+                maxday = 89# 91
+            elif m == 3:
+                minday = 89# 91
+                maxday = 119# 121
+            elif m == 4:
+                minday = 119# 121
+                maxday = 150# 152
+            elif m == 5:
+                minday = 150# 152
+                maxday = 180# 182
+            elif m == 6:
+                minday = 180# 182
+                maxday = 211# 213
+            elif m == 7:
+                minday = 211# 213
+                maxday = 242# 244
+            elif m == 8:
+                minday = 242# 244
+                maxday = 272# 274
+            elif m == 9:
+                minday = 272# 274
+                maxday = 303# 305
+            elif m == 10:
+                minday = 303# 305
+                maxday = 333# 335
+            elif m == 11:
+                minday = 333# 335
+                maxday = 363
+            # save monthly mean
+            new_data = {'month': [month_name[m]], 
+                        'inlet':   [station], 
+                        'bot-top density [kg/m3]':  [np.nanmean(rho_diff_all[minday:maxday])]}
+            df_new_rows = pd.DataFrame(new_data)
+            monthly_mean_df = pd.concat([monthly_mean_df, df_new_rows],ignore_index=True)
+
     # get average and divide by depth
     rho_diff_avg = np.nanmean(rho_diff_all)
     strat[i] = rho_diff_avg
@@ -338,5 +404,10 @@ for border in ['top','right','bottom','left']:
 if inlet_label:
     for i, txt in enumerate(sta_dict):
         ax.annotate(txt, (strat[i],bott_DO[i]), fontsize=10)
+
+
+# save to csv file
+print(monthly_mean_df)
+monthly_mean_df.to_csv('inlet_monthly_means_density_diff.csv', index=False)
 
 plt.show()
