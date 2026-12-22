@@ -23,8 +23,8 @@ tt0 = time()
 
 burial=50 # 50% burial of sinking detritus in the Salish Sea
 
-# gtagex = 'cas7_t1_x11b' # loading
-gtagex = 'cas7_t1noDIN_x11b' # no-loading
+gtagex = 'cas7_t1_x11b' # loading
+# gtagex = 'cas7_t1noDIN_x11b' # no-loading
 
 print(gtagex)
 
@@ -76,12 +76,13 @@ year = '2017'
 # ds0 = '2017.07.01'
 # ds1 = '2017.07.31'
 # aug
-# running
-ds0 = '2017.08.01'
-ds1 = '2017.08.31'
+# done
+# ds0 = '2017.08.01'
+# ds1 = '2017.08.31'
 # sep
-# ds0 = '2017.09.01'
-# ds1 = '2017.09.30'
+# running
+ds0 = '2017.09.01'
+ds1 = '2017.09.30'
 # oct
 # ds0 = '2017.10.01'
 # ds1 = '2017.10.31'
