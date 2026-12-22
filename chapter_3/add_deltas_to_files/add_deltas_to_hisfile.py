@@ -123,7 +123,6 @@ site_lat = lats[site_y]
 # plt.show()
 
 # Amount to increase alkalinity concentration
-dalk = 200 # mmol m-3, same as ROMS units
 # find cell location
 G, S, T = zrfun.get_basic_info(roms_out_dir / 'ocean_his_0002.nc')
 Lon = G['lon_rho'][0,:]
@@ -158,14 +157,8 @@ dzr = np.diff(z_w, axis=0) # [z,y,x]
 # get thicknesses at test cite
 dzr_site = dzr[:,iy,ix]
 
-# # scale alkalinity by thickness of top 2 sigma layers
-# nominal_thickness = 10 # [m] nominal thickness of sigma layers
-# actual_thickness = np.nansum(dzr_site[-2:]) # thickness of top 2 sigma layers
-# dalk_scaled = dalk * nominal_thickness/actual_thickness   
-
-# add alkalinity
-# In this case we are adding to the top 2 sigma layers in a single grid cell
-# also, span multiple grid cells (15 x 15) to make a blob
+# add alkalinity to surface only
+# span multiple grid cells (15 x 15) to make a blob
 pad = 7 # (15-1)/2
 dalk_nominal = 100 # mmol m-3, same as ROMS units
 ds_new.dTA.values[0,-1:,iy-pad:iy+pad+1,ix-pad:ix+pad+1] += dalk_nominal
