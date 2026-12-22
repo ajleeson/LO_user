@@ -94,7 +94,7 @@ for O in list('NSEW'):
         D[O+'fs'] = 'Cha'
         D[O+'2']  = 'Fla'
         D[O+'3']  = 'RadNud'
-        D[O+'twin']  = 'Cla'
+        D[O+'twin']  = 'Gra'
     else:
         D[O+'fs'] = 'Clo'
         D[O+'2']  = 'Clo'
@@ -164,6 +164,10 @@ D['force_dir'] = force_dir
 # ALedit to change ROMS source directory to use twin var implementation
 #D['roms_varinfo_dir'] = Ldir['parent'] / 'LO_roms_source_git' / 'ROMS' / 'External'
 D['roms_varinfo_dir'] = Ldir['parent'] / 'LO_roms_source_twinOAE' / 'ROMS' / 'External'
+
+# ALedit to add alkalinity forcing file location
+alk_addition_file_dir = Ldir['LOo'] / 'forcing' / Ldir['gridname'] / 'alkalinity_dosing'
+D['alk_force_dir'] = alk_addition_file_dir
 
 # get horizontal coordinate info
 with open(Ldir['grid'] / 'XY_COORDINATE_INFO.csv','r') as xyf:
