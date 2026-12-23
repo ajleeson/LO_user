@@ -3,7 +3,7 @@ Modify ocean history file to add
 dTIC and dTA, with values of 0 everywhere, 
 except for a patch of grid cells where alkalinity is added.
 
-run add_deltas_to_hisfile -gtx cas7_t1_x11ab -0 2020.05.30 -ro 5
+run add_deltasof0_to_hisfile -gtx cas7_t1_x11ab -0 2020.05.30 -ro 5
 
 Note that this script can only be run for one day at a time
 

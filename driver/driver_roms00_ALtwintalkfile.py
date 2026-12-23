@@ -185,6 +185,23 @@ def messages(stdout, stderr, mtitle, verbose):
         print(stderr.decode())
     sys.stdout.flush()
 
+# ALedit to get the alkalinity forcing
+# (we only need to do this once during the run, not each day) 
+if args.get_forcing:
+    alk_remote_dir = remote_user + '@' + remote_machine + ':' + remote_dir0
+    alk_force_dir = Ldir['LOo'] / 'forcing' / Ldir['gridname'] / 'alkalinity_dosing'
+    alk_force_dir.mkdir(parents=True, exist_ok=True)
+    # TODO: change name of the alk forcing file. Maybe put in forcing_list.csv???
+    alk_source = (alk_remote_dir + '/LO_output/forcing/' + Ldir['gridname']
+                    + '/alkalinity_dosing/TEST_alk_addition_file.nc')
+    cmd_list = ['scp', alk_source, str(alk_force_dir)]
+    proc = Po(cmd_list, stdout=Pi, stderr=Pi)
+    stdout, stderr = proc.communicate()
+    if len(stderr) > 0:
+        print('Error getting forcing alkalinity')
+        sys.exit()
+    messages(stdout, stderr, 'Copy forcing alk file', args.verbose)
+
 # RUNNING ROMS: Loop over days
 dt = dt0
 original_start_type = args.start_type
@@ -271,18 +288,6 @@ while dt <= dt1:
 
                 messages(stdout, stderr, 'Copy forcing ' + force_choice, args.verbose)
         print(' - time to get forcing = %d sec' % (time()-tt0))
-
-        # ALedit to get alk forcing
-        cmd_list = ['scp','-r',
-                    # TODO: change the name of the alk forcing file later on. Maybe put in forcing list or some other file?
-                    remote_dir + '/LO_output/forcing/' + Ldir['gridname'] + '/alkalinity_dosing/TEST_alk_addition_file.nc',
-                    str(force_dir)]
-        proc = Po(cmd_list, stdout=Pi, stderr=Pi)
-        stdout, stderr = proc.communicate()
-        if len(stderr) > 0:
-            print('Error getting forcing %s' % (force))
-            sys.exit()
-
     else:
         print(' ** skipped getting forcing')
         
