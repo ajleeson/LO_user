@@ -168,7 +168,7 @@ Lfun.make_dir(out_dir)
 # Ldir_pert   = Lfun.Lstart(gridname='cas7', tag='t1alkNOISE', ex_name='x11ab')
 # Ldir_base = Lfun.Lstart(gridname='cas7', tag='t1', ex_name='x11ab')
 
-Ldir_pert   = Lfun.Lstart(gridname='cas7', tag='t1alkNOISgaussian', ex_name='x11ab')
+Ldir_pert   = Lfun.Lstart(gridname='cas7', tag='t1alkNOISEgaussian', ex_name='x11ab')
 Ldir_base = Lfun.Lstart(gridname='cas7', tag='t1', ex_name='x11ab')
 
 # get list of history files to plot (and skip ocean_his_0025 from previous day)
