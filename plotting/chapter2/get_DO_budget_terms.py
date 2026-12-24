@@ -23,8 +23,8 @@ tt0 = time()
 
 burial=50 # 50% burial of sinking detritus in the Salish Sea
 
-# gtagex = 'cas7_t1_x11b' # loading
-gtagex = 'cas7_t1noDIN_x11b' # no-loading
+gtagex = 'cas7_t1_x11b' # loading
+# gtagex = 'cas7_t1noDIN_x11b' # no-loading
 
 print(gtagex)
 
@@ -88,12 +88,13 @@ year = '2017'
 # ds0 = '2017.10.01'
 # ds1 = '2017.10.31'
 # nov
-# running
-ds0 = '2017.11.01'
-ds1 = '2017.11.30'
+# done
+# ds0 = '2017.11.01'
+# ds1 = '2017.11.30'
 # dec
-# ds0 = '2017.12.01'
-# ds1 = '2017.12.31'
+# running
+ds0 = '2017.12.01'
+ds1 = '2017.12.31'
 
 # where to put output figures
 out_dir = Ldir['LOo'] / 'chapter_2' / 'data' / ('DO_budget_terms_'+year+'.01.01_'+year+'.12.31')
