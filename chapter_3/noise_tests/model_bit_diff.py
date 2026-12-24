@@ -51,7 +51,7 @@ plt.close('all')
 ################################################################### 
 
 vns = ['alkalinity']
-date = '2020.06.30' #'2020.06.25'
+date = '2020.05.30' #'2020.06.25'
 
 # # filetype = 'ocean_avg_0001.nc'
 # filetype = 'ocean_his_0002.nc'
@@ -65,7 +65,7 @@ date = '2020.06.30' #'2020.06.25'
 # model2 = 'cas7_t1_x11ab'
 
 
-model1 = 'cas7_t1alkNOISE_x11ab'
+model1 = 'cas7_t1alkNOISEgaussian_x11ab'
 model2 = 'cas7_t1_x11ab'
 
 # where to put output figures

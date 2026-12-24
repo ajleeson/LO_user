@@ -193,7 +193,7 @@ def generate_axes(fig):
     ax = {}
     ax['his_og'] = fig.add_subplot(gridspec[0:4, 0:10])
     ax['his_tv'] = fig.add_subplot(gridspec[4:8, 0:10], sharex=ax['his_og'], sharey=ax['his_og'])
-    ax['his_dif'] = fig.add_subplot(gridspec[8:12, 0:10], sharex=ax['his_og'])
+    ax['his_dif'] = fig.add_subplot(gridspec[8:12, 0:10], sharex=ax['his_og'], sharey=ax['his_og'])
     ax['map_og'] = fig.add_subplot(gridspec[0:4, 10:12])
     ax['map_tv'] = fig.add_subplot(gridspec[4:8, 10:12], sharex=ax['map_og'], sharey=ax['map_og'])
     ax['map_dif'] = fig.add_subplot(gridspec[8:12, 10:12], sharex=ax['map_og'], sharey=ax['map_og'])
@@ -339,13 +339,17 @@ for vn in vns:
 
         diff_og = np.asarray(vertint_diff_og)
         diff_tv = np.asarray(vertint_diff_twinvar)
+        diff_dif = np.asarray(vertint_diff_og - vertint_diff_twinvar)
         hist_bins = np.linspace(his_min, his_max, 81)
 
+        texts = ['Original Model','Twin Variables','Difference (Original - Twin)']
+
         hist_values = [
-            (ax['his_og'], diff_og, 'Original Model'),
-            (ax['his_tv'], diff_tv, 'Twin Variables'),
+            (ax['his_og'], diff_og),
+            (ax['his_tv'], diff_tv),
+            (ax['his_dif'], diff_dif),
         ]
-        for his_ax, values, label in hist_values:
+        for his_ax, values in hist_values:
             finite_values = values[np.isfinite(values)]
             his_ax.hist(
                 finite_values[finite_values < 0],
@@ -367,53 +371,13 @@ for vn in vns:
             his_ax.grid(True, color='silver', linestyle=':')
             his_ax.set_ylabel('Count', fontsize=12)
             his_ax.set_xlabel('Vertical Integral Difference (mmol/m2)', fontsize=12)
-            his_ax.text(0.05, 0.95, label,
+            his_ax.text(0.05, 0.95, texts[hist_values.index((his_ax, values))],
                         transform=his_ax.transAxes,
                         fontsize=14,
                         fontweight='bold',
                         color='black',
                         ha='left',
                         va='top')
-
-        finite_og = diff_og[np.isfinite(diff_og)]
-        finite_tv = diff_tv[np.isfinite(diff_tv)]
-        counts_og, _ = np.histogram(finite_og, bins=hist_bins)
-        counts_tv, _ = np.histogram(finite_tv, bins=hist_bins)
-        hist_count_diff = counts_og - counts_tv
-        bin_widths = np.diff(hist_bins)
-        positive_diff = hist_count_diff >= 0
-        ax['his_dif'].bar(
-            hist_bins[:-1][positive_diff],
-            hist_count_diff[positive_diff],
-            width=bin_widths[positive_diff],
-            align='edge',
-            color='royalblue',
-            alpha=0.5,
-            edgecolor='none'
-        )
-        ax['his_dif'].bar(
-            hist_bins[:-1][~positive_diff],
-            hist_count_diff[~positive_diff],
-            width=bin_widths[~positive_diff],
-            align='edge',
-            color='crimson',
-            alpha=0.5,
-            edgecolor='none'
-        )
-        count_limit = max(np.max(np.abs(hist_count_diff)), 1)
-        ax['his_dif'].set_xlim(his_min, his_max)
-        ax['his_dif'].set_ylim(-1.05 * count_limit, 1.05 * count_limit)
-        ax['his_dif'].axhline(0, color='black', linewidth=0.8)
-        ax['his_dif'].grid(True, color='silver', linestyle=':')
-        ax['his_dif'].set_ylabel('Count Difference', fontsize=12)
-        ax['his_dif'].set_xlabel('Vertical Integral Difference (mmol/m2)', fontsize=12)
-        ax['his_dif'].text(0.05, 0.95, 'Difference (Original - Twin)',
-                           transform=ax['his_dif'].transAxes,
-                           fontsize=14,
-                           fontweight='bold',
-                           color='black',
-                           ha='left',
-                           va='top')
 
 
 ###################################################################
